@@ -4,7 +4,7 @@ public class Echantillon
     public string FullName = "Sylvanas Coursevent";
     public int Age = 30;
 
-    public DateOnly DateOfBirth = new(1993, 1, 1);
+    internal DateOnly DateOfBirth = new(1993, 1, 1);
 
     public User AppUser = new()
     {
@@ -35,9 +35,32 @@ public class Echantillon
         },
     };
 
-    public IEnumerable<int> Numbers = new[] { 1, 5, 7, 10, 15, 20 };
-    public event EventHandler ExempleEvent;
+    public void Register(int age)
+    {
+        Validator(age);
+    }
 
+    private void Validator(int age)
+    {
+        if (age < 18)
+            throw new AgeMustBeGreaterThan18();
+    }
+
+    public class AgeMustBeGreaterThan18 : Exception
+    {
+        public AgeMustBeGreaterThan18() : base("L'age doit être supérieur à 18 ans.")
+        {
+            
+        }
+    }
+
+    public IEnumerable<int> Numbers = new[] { 1, 5, 7, 10, 15, 20 };
+    public event EventHandler ExampleEvent;
+
+    public void RaiseExampleEvent()
+    {
+        ExampleEvent(this, EventArgs.Empty);
+    }
 
     public class User
     {

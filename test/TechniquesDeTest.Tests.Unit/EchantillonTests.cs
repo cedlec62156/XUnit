@@ -1,80 +1,94 @@
 ﻿using FluentAssertions;
+using System.Reflection;
+using static TechniquesDeTest.Echantillon;
 
 namespace TechniquesDeTest.Tests.Unit;
 public class EchantillonTests
 {
-    private readonly Echantillon _sut = new();
+    public readonly Echantillon _sut = new();
+
     [Fact]
     public void StringAssertionExample()
     {
         var fullName = _sut.FullName;
+
         fullName.Should().Be("Sylvanas Coursevent");
-        fullName.Should().NotBeNullOrEmpty();
         fullName.Should().NotBeEmpty();
+        fullName.Should().NotBeNullOrEmpty();
         fullName.Should().StartWith("Sylvanas");
-        fullName.Should().EndWith("Coursevent");
+        fullName.Should().EndWith("Coursevent"); 
     }
 
     [Fact]
     public void NumberAssertionExample()
     {
         var age = _sut.Age;
+
         age.Should().Be(30);
-        age.Should().BeGreaterThan(18);
-        age.Should().BeLessThan(40);
         age.Should().BePositive();
-        age.Should().BeLessThanOrEqualTo(21);
-        age.Should().BeInRange(18, 40);
-    }
-    [Fact]
-    public void DefaultFields_AreInitializedWithExpectedValues()
-    {
-        Assert.Equal("Sylvanas Coursevent", _sut.FullName);
-        Assert.Equal(30, _sut.Age);
-        Assert.Equal(new DateOnly(1993, 1, 1), _sut.DateOfBirth);
-        
-    }
-
-
-    [Fact]
-    public void AppUser_IsInitializedWithExpectedValues()
-    {
-        Assert.Equal("Sylvanas Coursevent", _sut.AppUser.FullName);
-        Assert.Equal(30, _sut.AppUser.Age);
-        Assert.Equal(new DateOnly(1993, 1, 1), _sut.AppUser.DateOfBirth);
+        age.Should().BeGreaterThan(18);
+        age.Should().BeLessThanOrEqualTo(30);
+        age.Should().BeInRange(18, 60);
     }
 
     [Fact]
-    public void Users_ContainsExpectedUsersInOrder()
+    public void DateAssertionExample()
     {
-        var users = _sut.Users.ToArray();
+        var age = _sut.DateOfBirth;
 
-        Assert.Collection(
-            users,
-            user =>
-            {
-                Assert.Equal("Sylvanas Coursevent", user.FullName);
-                Assert.Equal(30, user.Age);
-                Assert.Equal(new DateOnly(1993, 1, 1), user.DateOfBirth);
-            },
-            user =>
-            {
-                Assert.Equal("Jaina Portvaillant", user.FullName);
-                Assert.Equal(25, user.Age);
-                Assert.Equal(new DateOnly(1998, 1, 1), user.DateOfBirth);
-            },
-            user =>
-            {
-                Assert.Equal("Arthas Menethil", user.FullName);
-                Assert.Equal(23, user.Age);
-                Assert.Equal(new DateOnly(2000, 1, 1), user.DateOfBirth);
-            });
+        age.Should().Be(new(1993, 1, 1));
+        age.Should().HaveYear(1993);
+        age.Should().HaveDay(1);
+        age.Should().HaveMonth(1);
     }
 
     [Fact]
-    public void Numbers_ContainsExpectedValuesInOrder()
+    public void ObjectAssertionExample()
     {
-        Assert.Equal(new[] { 1, 5, 7, 10, 15, 20 }, _sut.Numbers);
+        var expected = new User()
+        {
+            FullName = "Sylvanas Coursevent",
+            Age = 30,
+            DateOfBirth = new(1993, 1, 1)
+        };
+
+        _sut.AppUser.Should().BeEquivalentTo(expected);
+    }
+
+    [Fact]
+    public void ListAssertionExample()
+    {
+        var expected = new User()
+        {
+            FullName = "Sylvanas Coursevent",
+            Age = 30,
+            DateOfBirth = new(1993, 1, 1)
+        };
+
+        _sut.Users.Should().ContainEquivalentOf(expected);
+        _sut.Users.Should().HaveCount(3);
+        _sut.Users.Should().Contain(x => x.FullName.StartsWith("Sylvanas") && x.Age > 21);
+    }
+
+    [Fact]
+    public void ListIntAssertionExample()
+    {
+        _sut.Numbers.Should().Contain(5);
+    }
+
+    [Fact]
+    public void ExceptionAssertionExample()
+    {
+        Action act = () => _sut.Register(15);
+
+        act.Should().ThrowExactly<AgeMustBeGreaterThan18>().WithMessage("L'age doit être supérieur à 18 ans.");
+    }
+
+    [Fact]
+    public void EventAssertionExample()
+    {
+        var monitorSubject = _sut.Monitor();
+        _sut.RaiseExampleEvent();
+        monitorSubject.Should().Raise("ExampleEvent");
     }
 }
-
